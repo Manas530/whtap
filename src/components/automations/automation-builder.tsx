@@ -61,6 +61,7 @@ import {
   blankListPayload,
 } from "@/components/interactive/interactive-builder"
 import { interactivePayloadPreviewText } from "@/lib/whatsapp/interactive"
+import { LinkedInOutreachSheet } from "@/components/inbox/linkedin-outreach-sheet"
 import { createClient } from "@/lib/supabase/client"
 import {
   childPath,
@@ -659,6 +660,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
   const [state, setState] = useState<BuilderInitial>(initial)
   const [saving, setSaving] = useState(false)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [linkedInOpen, setLinkedInOpen] = useState(false)
 
   function patchTop<K extends keyof BuilderInitial>(key: K, value: BuilderInitial[K]) {
     setState((s) => ({ ...s, [key]: value }))
@@ -688,6 +690,21 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
 
   function moveStepAt(path: StepPath, direction: -1 | 1) {
     setState((s) => ({ ...s, steps: moveAt(s.steps, path, direction) }))
+  }
+
+  function addLinkedInMessageStep(text: string) {
+    const node: BuilderStep = {
+      cid: cid(),
+      id: newStepId(),
+      step_type: "send_message",
+      step_config: { text },
+    }
+    setState((s) => ({
+      ...s,
+      name: s.name || "LinkedIn Outreach",
+      steps: insertAt(s.steps, { kind: "root" }, s.steps.length, node),
+    }))
+    setExpandedId(node.cid)
   }
 
   async function save() {
@@ -759,6 +776,17 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
           placeholder={t("untitled")}
           className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-sm font-semibold text-foreground placeholder:text-muted-foreground focus:bg-muted focus:outline-none sm:text-base"
         />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setLinkedInOpen(true)}
+          title="LinkedIn Outreach Bot"
+          className="gap-1.5"
+        >
+          <Briefcase className="h-3.5 w-3.5 text-primary" />
+          <span className="hidden sm:inline">LinkedIn Bot</span>
+        </Button>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="hidden sm:inline">{t("active")}</span>
           <Switch
@@ -803,6 +831,15 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
           </ResourcesProvider>
         </div>
       </div>
+
+      <LinkedInOutreachSheet
+        open={linkedInOpen}
+        onOpenChange={setLinkedInOpen}
+        canInsertMessage={true}
+        insertButtonLabel="Add as Step"
+        insertToastMessage="Added LinkedIn outreach message step to automation"
+        onInsertMessage={addLinkedInMessageStep}
+      />
     </div>
   )
 }

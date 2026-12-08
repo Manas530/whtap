@@ -40,7 +40,11 @@ import { cn } from "@/lib/utils";
 interface LinkedInOutreachSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  hasActiveConversation: boolean;
+  hasActiveConversation?: boolean;
+  canInsertMessage?: boolean;
+  insertButtonLabel?: string;
+  insertDisabledTitle?: string;
+  insertToastMessage?: string;
   onInsertMessage?: (message: string) => void;
 }
 
@@ -60,8 +64,13 @@ export function LinkedInOutreachSheet({
   open,
   onOpenChange,
   hasActiveConversation,
+  canInsertMessage,
+  insertButtonLabel = "Use in Chat",
+  insertDisabledTitle = "Select a conversation first to insert into chat",
+  insertToastMessage = "Inserted outreach message into chat composer",
   onInsertMessage,
 }: LinkedInOutreachSheetProps) {
+  const canInsert = (canInsertMessage ?? hasActiveConversation ?? false) && Boolean(onInsertMessage);
   const [csvText, setCsvText] = useState(SAMPLE_LINKEDIN_CSV);
   const [titles, setTitles] = useState(DEFAULT_TITLES);
   const [skills, setSkills] = useState(DEFAULT_SKILLS);
@@ -150,9 +159,9 @@ export function LinkedInOutreachSheet({
       if (!onInsertMessage) return;
       onInsertMessage(message);
       onOpenChange(false);
-      toast.success("Inserted outreach message into chat composer");
+      toast.success(insertToastMessage);
     },
-    [onInsertMessage, onOpenChange],
+    [onInsertMessage, onOpenChange, insertToastMessage],
   );
 
   const handleResetSample = useCallback(() => {
@@ -426,21 +435,23 @@ export function LinkedInOutreachSheet({
                           {copiedId === candidate.id ? "Copied" : "Copy"}
                         </Button>
 
-                        <Button
-                          type="button"
-                          size="sm"
-                          className="h-7 text-xs"
-                          disabled={!hasActiveConversation || !onInsertMessage}
-                          title={
-                            hasActiveConversation
-                              ? "Insert this message into the active chat composer"
-                              : "Select a conversation first to insert into chat"
-                          }
-                          onClick={() => handleUseInChat(candidate.message)}
-                        >
-                          <MessageSquarePlus className="mr-1 h-3 w-3" />
-                          Use in Chat
-                        </Button>
+                        {onInsertMessage && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            className="h-7 text-xs"
+                            disabled={!canInsert}
+                            title={
+                              canInsert
+                                ? "Insert this outreach message"
+                                : insertDisabledTitle
+                            }
+                            onClick={() => handleUseInChat(candidate.message)}
+                          >
+                            <MessageSquarePlus className="mr-1 h-3 w-3" />
+                            {insertButtonLabel}
+                          </Button>
+                        )}
                       </div>
                     </div>
                   );
