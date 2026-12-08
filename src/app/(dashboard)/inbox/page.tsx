@@ -14,6 +14,8 @@ import { ConversationList } from "@/components/inbox/conversation-list";
 import { parseInboxFilter } from "@/lib/inbox/inbox-filters";
 import { MessageThread } from "@/components/inbox/message-thread";
 import { ContactSidebar } from "@/components/inbox/contact-sidebar";
+import { LinkedInOutreachSheet } from "@/components/inbox/linkedin-outreach-sheet";
+import type { MessageComposerHandle } from "@/components/inbox/message-composer";
 import { toast } from "sonner";
 import { WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -76,6 +78,8 @@ function InboxPageInner() {
    * below reconciles to the stored value right after mount instead.
    */
   const [contactPanelOpen, setContactPanelOpen] = useState(true);
+  const [linkedInOpen, setLinkedInOpen] = useState(false);
+  const composerRef = useRef<MessageComposerHandle | null>(null);
   useEffect(() => {
     try {
       const stored = localStorage.getItem(CONTACT_PANEL_STORAGE_KEY);
@@ -595,6 +599,7 @@ function InboxPageInner() {
             onConversationsLoaded={handleConversationsLoaded}
             resyncToken={resyncToken}
             initialFilter={parseInboxFilter(searchParams.get("filter"))}
+            onOpenLinkedInOutreach={() => setLinkedInOpen(true)}
           />
         </div>
 
@@ -629,6 +634,8 @@ function InboxPageInner() {
             onRefresh={handleManualRefresh}
             contactPanelOpen={contactPanelOpen}
             onToggleContactPanel={handleToggleContactPanel}
+            composerRef={composerRef}
+            onOpenLinkedInOutreach={() => setLinkedInOpen(true)}
           />
         </div>
 
@@ -642,6 +649,13 @@ function InboxPageInner() {
           </div>
         )}
       </div>
+
+      <LinkedInOutreachSheet
+        open={linkedInOpen}
+        onOpenChange={setLinkedInOpen}
+        hasActiveConversation={!!activeConversation}
+        onInsertMessage={(msg) => composerRef.current?.insertText(msg)}
+      />
     </div>
   );
 }

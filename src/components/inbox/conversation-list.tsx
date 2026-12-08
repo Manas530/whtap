@@ -10,7 +10,7 @@ import {
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { cn } from "@/lib/utils";
 import type { Conversation, ConversationStatus, Tag } from "@/types";
-import { Search, ChevronDown, X } from "lucide-react";
+import { Search, ChevronDown, X, Briefcase } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
@@ -36,6 +36,7 @@ interface ConversationListProps {
    */
   resyncToken?: number;
   initialFilter?: InboxFilter;
+  onOpenLinkedInOutreach?: () => void;
 }
 
 const STATUS_COLORS: Record<ConversationStatus, string> = {
@@ -52,6 +53,7 @@ export function ConversationList({
   onConversationsLoaded,
   resyncToken = 0,
   initialFilter = "all",
+  onOpenLinkedInOutreach,
 }: ConversationListProps) {
   const t = useTranslations("Inbox.conversationList");
   
@@ -352,6 +354,18 @@ export function ConversationList({
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+          )}
+
+          {onOpenLinkedInOutreach && (
+            <button
+              type="button"
+              onClick={onOpenLinkedInOutreach}
+              title="LinkedIn Outreach Bot"
+              className="ml-auto inline-flex h-7 items-center gap-1 rounded-md border border-border bg-muted/50 px-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <Briefcase className="h-3 w-3 text-primary" />
+              <span>LinkedIn</span>
+            </button>
           )}
         </div>
 

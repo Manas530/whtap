@@ -5,7 +5,9 @@ import {
   useRef,
   useCallback,
   useEffect,
+  useImperativeHandle,
   KeyboardEvent,
+  type RefObject,
 } from "react";
 import {
   Send,
@@ -109,6 +111,10 @@ interface MediaDraft {
   caption: string;
 }
 
+export interface MessageComposerHandle {
+  insertText: (value: string) => void;
+}
+
 interface MessageComposerProps {
   conversationId: string;
   sessionExpired: boolean;
@@ -118,6 +124,7 @@ interface MessageComposerProps {
   onOpenTemplates: () => void;
   replyTo?: ReplyDraft | null;
   onClearReply?: () => void;
+  composerRef?: RefObject<MessageComposerHandle | null>;
 }
 
 function formatDuration(seconds: number): string {
@@ -140,6 +147,7 @@ export function MessageComposer({
   onOpenTemplates,
   replyTo,
   onClearReply,
+  composerRef,
 }: MessageComposerProps) {
   const t = useTranslations("Inbox.composer");
   const tGate = useTranslations("GatedButton");
@@ -234,6 +242,24 @@ export function MessageComposer({
     // Max 4 lines (~96px)
     el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
   }, []);
+
+  useImperativeHandle(
+    composerRef,
+    () => ({
+      insertText: (value: string) => {
+        setText(value);
+        requestAnimationFrame(() => {
+          adjustHeight();
+          const el = textareaRef.current;
+          if (el) {
+            el.focus();
+            el.setSelectionRange(el.value.length, el.value.length);
+          }
+        });
+      },
+    }),
+    [adjustHeight],
+  );
 
   const handleSend = useCallback(async () => {
     const trimmed = text.trim();

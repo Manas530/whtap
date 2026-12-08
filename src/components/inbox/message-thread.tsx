@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo, type RefObject } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { usePresence } from "@/hooks/use-presence";
@@ -27,6 +27,7 @@ import {
   RefreshCw,
   PanelRightOpen,
   PanelRightClose,
+  Briefcase,
 } from "lucide-react";
 import { format, isToday, isYesterday, differenceInHours } from "date-fns";
 import { useTranslations } from "next-intl";
@@ -46,6 +47,7 @@ import { collectMediaGallery } from "@/lib/media/gallery";
 import {
   MessageComposer,
   CHAT_MEDIA_BUCKET,
+  type MessageComposerHandle,
   type SendMediaPayload,
 } from "./message-composer";
 import { deleteAccountMedia } from "@/lib/storage/upload-media";
@@ -127,6 +129,8 @@ interface MessageThreadProps {
    */
   contactPanelOpen?: boolean;
   onToggleContactPanel?: () => void;
+  composerRef?: RefObject<MessageComposerHandle | null>;
+  onOpenLinkedInOutreach?: () => void;
 }
 
 function formatDateSeparator(dateStr: string, t: ReturnType<typeof useTranslations>): string {
@@ -186,6 +190,8 @@ export function MessageThread({
   onRefresh,
   contactPanelOpen,
   onToggleContactPanel,
+  composerRef,
+  onOpenLinkedInOutreach,
 }: MessageThreadProps) {
   const t = useTranslations("Inbox.messageThread");
   const tTimer = useTranslations("Inbox.sessionTimer");
@@ -985,6 +991,18 @@ export function MessageThread({
         <p className="mt-1 text-xs text-muted-foreground">
           {t("selectConversationHint")}
         </p>
+        {onOpenLinkedInOutreach && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onOpenLinkedInOutreach}
+            className="mt-4 gap-1.5"
+          >
+            <Briefcase className="h-3.5 w-3.5 text-primary" />
+            LinkedIn Outreach Bot
+          </Button>
+        )}
       </div>
     );
   }
@@ -1050,6 +1068,19 @@ export function MessageThread({
         </div>
 
         <div className="flex items-center gap-2">
+          {onOpenLinkedInOutreach && (
+            <button
+              type="button"
+              onClick={onOpenLinkedInOutreach}
+              aria-label="Open LinkedIn Outreach Bot"
+              title="LinkedIn Outreach Bot"
+              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-muted/50 px-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <Briefcase className="h-3.5 w-3.5 text-primary" />
+              <span className="hidden sm:inline">LinkedIn Bot</span>
+            </button>
+          )}
+
           {/* Contact-panel toggle — desktop only. The contact sidebar
               eats a chunk of horizontal width that crowds the thread on
               smaller laptops; this lets agents reclaim it when they just
@@ -1305,6 +1336,7 @@ export function MessageThread({
         onOpenTemplates={handleOpenTemplates}
         replyTo={replyTo}
         onClearReply={() => setReplyTo(null)}
+        composerRef={composerRef}
       />
 
       <TemplatePicker
