@@ -16,6 +16,7 @@ import {
   HelpCircle,
   UserPlus,
   FileText,
+  Briefcase,
 } from "lucide-react";
 
 import { useTranslations } from "next-intl";
@@ -32,6 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { LinkedInOutreachSheet } from "@/components/inbox/linkedin-outreach-sheet";
 import { cn } from "@/lib/utils";
 
 /**
@@ -93,6 +95,7 @@ export default function FlowsPage() {
   const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
   const [templates, setTemplates] = useState<TemplateSummary[]>([]);
+  const [linkedInOpen, setLinkedInOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -214,14 +217,25 @@ export default function FlowsPage() {
             {t("description")}
           </p>
         </div>
-        <GatedButton
-          canAct={canCreate}
-          gateReason={tGate("reasons.createFlows")}
-          onClick={() => setCreateOpen(true)}
-        >
-          <Plus className="h-4 w-4" />
-          {t("newFlow")}
-        </GatedButton>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setLinkedInOpen(true)}
+            className="gap-1.5"
+          >
+            <Briefcase className="h-4 w-4 text-primary" />
+            LinkedIn Bot
+          </Button>
+          <GatedButton
+            canAct={canCreate}
+            gateReason={tGate("reasons.createFlows")}
+            onClick={() => setCreateOpen(true)}
+          >
+            <Plus className="h-4 w-4" />
+            {t("newFlow")}
+          </GatedButton>
+        </div>
       </header>
 
       {flows.length === 0 ? (
@@ -320,6 +334,11 @@ export default function FlowsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <LinkedInOutreachSheet
+        open={linkedInOpen}
+        onOpenChange={setLinkedInOpen}
+      />
     </div>
   );
 }

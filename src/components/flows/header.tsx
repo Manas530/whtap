@@ -22,10 +22,12 @@
  * /flows/[id]/runs) — those don't belong in the hook.
  */
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
+  Briefcase,
   CircleDot,
   History,
   Loader2,
@@ -37,6 +39,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { LinkedInOutreachSheet } from "@/components/inbox/linkedin-outreach-sheet";
 import { cn } from "@/lib/utils";
 import {
   useFlowEditor,
@@ -57,7 +60,17 @@ export function EditorHeader() {
     save,
     setStatus,
     deleteFlow,
+    addNode,
+    updateNodeConfig,
+    requestFlash,
   } = useFlowEditor();
+  const [linkedInOpen, setLinkedInOpen] = useState(false);
+
+  const handleInsertOutreachNode = (message: string) => {
+    const key = addNode("send_message");
+    updateNodeConfig(key, { text: message });
+    requestFlash(key);
+  };
 
   return (
     <div className="flex flex-col gap-1.5 px-6 pt-5">
@@ -95,8 +108,19 @@ export function EditorHeader() {
           </span>
         )}
 
-        {/* ---- right: runs · delete · activate · save ---- */}
+        {/* ---- right: linkedin · runs · delete · activate · save ---- */}
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setLinkedInOpen(true)}
+            title="LinkedIn Outreach Bot"
+            className="gap-1.5"
+          >
+            <Briefcase className="h-3.5 w-3.5 text-primary" />
+            <span className="hidden sm:inline">LinkedIn Bot</span>
+          </Button>
           <Button
             variant="ghost"
             size="sm"
@@ -169,6 +193,15 @@ export function EditorHeader() {
         placeholder={t("descriptionPlaceholder")}
         aria-label={t("descriptionLabel")}
         className="w-full max-w-[78ch] rounded-md border border-transparent bg-transparent px-2 py-1 text-[13px] text-muted-foreground outline-none transition-colors placeholder:text-muted-foreground/60 hover:bg-muted/50 focus:border-primary focus:bg-transparent focus:text-foreground"
+      />
+
+      <LinkedInOutreachSheet
+        open={linkedInOpen}
+        onOpenChange={setLinkedInOpen}
+        canInsertMessage={true}
+        insertButtonLabel="Add as Node"
+        insertToastMessage="Added LinkedIn outreach message node to flow"
+        onInsertMessage={handleInsertOutreachNode}
       />
     </div>
   );
