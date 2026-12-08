@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+
+    <title>Candidate Dashboard</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            padding:20px;
+        }
+
+        table{
+
+            border-collapse: collapse;
+            width:100%;
+        }
+
+        th, td{
+
+            border:1px solid black;
+            padding:10px;
+        }
+
+        th{
+
+            background:#eaeaea;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h2>Candidate Ranking Dashboard</h2>
+
+<a href="/download">
+
+    <button type="button">
+
+        Download Excel
+
+    </button>
+
+</a>
+<form method="post"
+      action="/search">
+
+    <label>Titles:</label>
+
+    <input type="text"
+           name="titles"
+           th:value="${searchForm.titles}">
+
+    <br><br>
+
+    <label>Skills:</label>
+
+    <input type="text"
+           name="skills"
+           th:value="${searchForm.skills}">
+
+    <br><br>
+
+    <button type="submit">
+
+        Generate Ranking
+
+    </button>
+
+</form>
+
+<hr>
+<table>
+
+    <tr>
+        <th>Name</th>
+        <th>Title</th>
+        <th>Company</th>
+        <th>Score</th>
+        <th>Skills</th>
+        <th>Why Matched</th>
+        <th>Generated Message</th>
+        <th>LinkedIn</th>
+    </tr>
+
+    <tr th:each="candidate : ${candidates}">
+
+        <td th:text="${candidate.name}"></td>
+
+        <td th:text="${candidate.title}"></td>
+
+        <td th:text="${candidate.company}"></td>
+
+        <td th:text="${candidate.score}"></td>
+
+        <td th:text="${candidate.skills}"></td>
+
+        <td th:text="${candidate.whyMatched}"></td>
+
+        <td th:text="${candidate.message}"></td>
+
+        <td>
+            <a th:href="${candidate.profileUrl}"
+               target="_blank">
+                View Profile
+            </a>
+        </td>
+
+    </tr>
+
+</table>
+
+</body>
+</html>
